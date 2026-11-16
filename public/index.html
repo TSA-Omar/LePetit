@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LePetit — Tienda de Moda y Click & Collect Omnicanal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Barra de Anuncios Superior -->
+    <div class="announcement-bar">
+        <span><b>Click & Collect:</b> Compra online y retira en tienda gratis en 2 horas en nuestras sedes de Lima</span>
+        <div class="announcement-links" id="announcementAuthArea">
+            <a href="login.html">Acceso Personal / Iniciar Sesión</a>
+        </div>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand-logo">
+                <a href="index.html">LePetit</a>
+                <span class="brand-sub">Moda & Retail S.A.C.</span>
+            </div>
+
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#" class="active chip" data-cat="Todas" style="border:none; padding:0; background:none;">Colección 2026</a></li>
+                    <li><a href="#" class="chip" data-cat="Mujer" style="border:none; padding:0; background:none;">Mujer</a></li>
+                    <li><a href="#" class="chip" data-cat="Hombre" style="border:none; padding:0; background:none;">Hombre</a></li>
+                    <li><a href="#" class="chip" data-cat="Calzado" style="border:none; padding:0; background:none;">Calzado</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <!-- Selector de Sede de Recojo para Stock en Vivo -->
+                <div class="store-selector-badge" title="Selecciona la sede donde deseas retirar tus compras">
+                    <span>Recojo en sede:</span>
+                    <select id="globalStoreSelect">
+                        <option value="1">Miraflores</option>
+                    </select>
+                </div>
+
+                <!-- Estado de Sesión / Autenticación -->
+                <div id="headerAuthSection"></div>
+
+                <!-- Botón de Carrito con Contador Dinámico -->
+                <button class="cart-btn" onclick="toggleCartDrawer(true)" aria-label="Abrir Carrito" title="Ver bolsa de compras">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    <span class="cart-badge-count" style="display: none;">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Hero -->
+    <section class="hero-banner">
+        <div class="hero-content">
+            <span class="hero-tag">Temporada Primavera / Verano 2026</span>
+            <h1 class="hero-title">Elegancia contemporánea en cada detalle</h1>
+            <p class="hero-subtitle">Descubre prendas confeccionadas con lino y algodón Pima peruano. Compra hoy y retira en tu sucursal más cercana.</p>
+            <div class="hero-badges">
+                <div class="hero-badge-item"><b>Retiro Gratis</b> en 4 sedes de Lima</div>
+                <div class="hero-badge-item"><b>Sedes:</b> Miraflores • Surco • San Miguel • Plaza Norte</div>
+                <div class="hero-badge-item"><b>Garantía:</b> 30 días para cambios en counter</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal: Catálogo y Filtros -->
+    <main class="container">
+        
+        <div class="catalog-controls">
+            <!-- Chips de Filtro por Categoría -->
+            <div class="category-chips">
+                <button class="chip active" data-cat="Todas">Todas las Prendas</button>
+                <button class="chip" data-cat="Mujer">Mujer</button>
+                <button class="chip" data-cat="Hombre">Hombre</button>
+                <button class="chip" data-cat="Calzado">Calzado</button>
+            </div>
+
+            <!-- Búsqueda dinámica -->
+            <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" style="margin-right: 8px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="searchInput" placeholder="Buscar por prenda, tela o SKU...">
+            </div>
+        </div>
+
+        <!-- Grid de Productos -->
+        <div class="products-grid" id="productsGrid">
+            <!-- Los productos se inyectan dinámicamente con JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Drawer Lateral del Carrito de Compras -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCartDrawer(false)"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3 style="font-size: 1.2rem; font-weight: 600;">Tu Bolsa de Compras</h3>
+            <button class="cart-close-btn" onclick="toggleCartDrawer(false)">&times;</button>
+        </div>
+        <div class="cart-items-list" id="cartDrawerItems">
+            <!-- Items del carrito -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-summary-line">
+                <span>Modalidad de Entrega:</span>
+                <span style="font-weight: 600; color: #1b7a3e;">Click & Collect (Gratis)</span>
+            </div>
+            <div class="cart-summary-total">
+                <span>Subtotal Estimado:</span>
+                <span id="cartDrawerSubtotal">S/ 0.00</span>
+            </div>
+            <a href="checkout.html" class="btn-checkout">
+                <span>Finalizar Compra Click & Collect</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="brand-logo" style="margin-bottom: 14px;">
+                    <span style="font-size: 1.8rem; font-family: var(--font-heading); font-weight: bold; color: #fff;">LePetit</span>
+                    <span class="brand-sub" style="color: #888;">Moda & Retail S.A.C.</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #aaa; line-height: 1.6;">
+                    Sede Principal: Av. Conquistadores 650, San Isidro, Lima - Perú.<br>
+                    RUC: 20608912345
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Sucursales en Lima</h4>
+                <ul>
+                    <li>LePetit Miraflores — Av. Larco 435</li>
+                    <li>LePetit Surco — Av. Primavera 620</li>
+                    <li>LePetit San Miguel — Plaza San Miguel</li>
+                    <li>LePetit Plaza Norte — C.C. Plaza Norte</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Servicio al Cliente</h4>
+                <ul>
+                    <li><a href="checkout.html">Seguimiento Click & Collect</a></li>
+                    <li><a href="#">Políticas de Cambio en Tienda</a></li>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                    <li><a href="#">Libro de Reclamaciones</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Accesos y Control de Roles</h4>
+                <ul>
+                    <li><a href="login.html" style="color: var(--accent-gold);">Iniciar Sesión (Cliente / Vendedor / Admin)</a></li>
+                    <li><a href="login.html?from=vendedor.html">Panel de Tienda (Requiere rol Tienda/Admin)</a></li>
+                    <li><a href="login.html?from=admin.html">Panel Administrador (Requiere rol Admin)</a></li>
+                    <li><a href="/api/status" target="_blank">Diagnóstico API y PostgreSQL</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 LEPETIT MODA & RETAIL S.A.C. — Todos los derechos reservados.</span>
+            <span>Universidad Tecnológica del Perú (UTP) • Proyecto Herramientas de Desarrollo</span>
+        </div>
+    </footer>
+
+    <!-- Scripts de la Aplicación -->
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/catalog.js"></script>
+</body>
+</html>

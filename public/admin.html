@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LePetit — Panel de Administración e Inventario Global</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+
+    <div class="panel-layout">
+
+        <!-- Sidebar Lateral del Administrador -->
+        <aside class="panel-sidebar">
+            <div class="sidebar-brand">
+                <h2>LePetit</h2>
+                <span>ADMINISTRACIÓN</span>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="index.html"><span>Ir a Tienda Online</span></a></li>
+                <li><a href="vendedor.html"><span>Reservas por Sede</span></a></li>
+                <li><a href="admin.html" class="active"><span>Inventario Global</span></a></li>
+                <li><a href="#" onclick="abrirModalNuevaPrenda()"><span>Registrar Prenda</span></a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-avatar" id="adminAvatar" style="background: #c5a059; color: #fff;">OT</div>
+                <div class="user-info-text">
+                    <b id="adminUserName">Omar Tito</b>
+                    <span id="adminUserRole">Administrador General</span>
+                    <button onclick="Auth.logout()" style="background:none; border:none; color:#c5221f; font-size:0.72rem; cursor:pointer; text-decoration:underline; display:block; padding:0; margin-top:2px;">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenedor Principal -->
+        <main class="panel-main">
+
+            <!-- Topbar Superior -->
+            <header class="panel-topbar">
+                <div class="topbar-breadcrumb">
+                    <span>Administración</span>
+                    <span>></span>
+                    <b>Control de Inventario Multisede (3FN)</b>
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="btn-pack" onclick="abrirModalNuevaPrenda()" style="padding: 8px 16px;">
+                        <span>Nueva Prenda</span>
+                    </button>
+                    <a href="/api/status" target="_blank" class="btn-refresh" style="text-decoration:none;">
+                        <span>Estado BD</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Contenido del Panel -->
+            <div class="panel-content">
+                
+                <div class="panel-header-title">
+                    <h1>Auditoría y Gestión de Inventario Global</h1>
+                    <p>Monitoreo centralizado del catálogo y distribución física en Miraflores, Surco, San Miguel y Plaza Norte</p>
+                </div>
+
+                <!-- Tarjetas de Métricas Ejecutivas -->
+                <div class="kpis-grid">
+                    <div class="kpi-card green">
+                        <div class="kpi-title">
+                            <span>Ventas Totales</span>
+                        </div>
+                        <div class="kpi-value" id="mTotalVentas">S/ 0.00</div>
+                        <div class="kpi-subtitle">Facturación Click & Collect</div>
+                    </div>
+
+                    <div class="kpi-card blue">
+                        <div class="kpi-title">
+                            <span>Reservas Generadas</span>
+                        </div>
+                        <div class="kpi-value" id="mTotalReservas">0</div>
+                        <div class="kpi-subtitle"><span id="mEntregadas">0</span> entregadas con éxito</div>
+                    </div>
+
+                    <div class="kpi-card purple">
+                        <div class="kpi-title">
+                            <span>Modelos en Catálogo</span>
+                        </div>
+                        <div class="kpi-value" id="mTotalPrendas">0</div>
+                        <div class="kpi-subtitle">Prendas con variantes activas</div>
+                    </div>
+
+                    <div class="kpi-card yellow">
+                        <div class="kpi-title">
+                            <span>Unidades Físicas</span>
+                        </div>
+                        <div class="kpi-value" id="mTotalUnidades">0</div>
+                        <div class="kpi-subtitle">Distribuidas en las 4 sedes</div>
+                    </div>
+                </div>
+
+                <!-- Matriz de Inventario Multisede -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="table-card-title">
+                            <span>Matriz de Stock en Tiempo Real por Sucursal (inv_stock_local)</span>
+                        </div>
+
+                        <div class="table-filters">
+                            <input type="text" id="searchInventarioInput" class="table-search-input" placeholder="Filtrar por prenda o SKU...">
+                            <button class="btn-export" onclick="alert('Exportando matriz de inventario consolidada...')">
+                                <span>Exportar Matriz</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr id="inventarioTheadRow">
+                                    <th>Prenda & SKU</th>
+                                    <th>Categoría</th>
+                                    <th>Variante</th>
+                                    <th>Precio Base</th>
+                                    <th>Miraflores</th>
+                                    <th>Surco</th>
+                                    <th>San Miguel</th>
+                                    <th>Plaza Norte</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventarioTableBody">
+                                <!-- Filas de variantes y stock por sede -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-footer">
+                        <span>Haz clic en "Editar" junto a cada sucursal para ajustar el conteo físico de stock.</span>
+                        <span>PostgreSQL Relacional 3FN</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Modal Registrar Nueva Prenda -->
+    <div class="modal-overlay" id="nuevaPrendaModal">
+        <div class="panel-modal" style="max-width: 580px;">
+            <div class="panel-modal-header">
+                <h3>Registrar Nueva Prenda en Catálogo</h3>
+                <button onclick="cerrarModalNuevaPrenda()" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">&times;</button>
+            </div>
+            
+            <form id="nuevaPrendaForm">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>SKU Base *</label>
+                        <input type="text" id="pSku" class="form-control" placeholder="Ej: POL-LINO-11" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre de la Prenda *</label>
+                        <input type="text" id="pNombre" class="form-control" placeholder="Ej: Polo lino cuello V" required>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Categoría *</label>
+                        <select id="pCategoria" class="form-control" required>
+                            <option value="Mujer">Mujer</option>
+                            <option value="Hombre">Hombre</option>
+                            <option value="Calzado">Calzado</option>
+                            <option value="Accesorios">Accesorios</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Género</label>
+                        <select id="pGenero" class="form-control">
+                            <option value="Femenino">Femenino</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Precio Base (S/) *</label>
+                        <input type="number" step="0.10" id="pPrecio" class="form-control" placeholder="189.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>URL de Imagen</label>
+                        <input type="url" id="pImagen" class="form-control" placeholder="https://images.unsplash.com/...">
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+                    <label style="font-size: 0.82rem; font-weight: 700; color: #1e293b; margin-bottom: 8px; display: block;">Variante Inicial & Stock Inicial:</label>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Color</label>
+                            <input type="text" id="pColor" class="form-control" placeholder="Ej: Marfil" value="Marfil" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Talla</label>
+                            <input type="text" id="pTalla" class="form-control" placeholder="Ej: M" value="M" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock inicial en cada una de las 4 sedes:</label>
+                        <input type="number" id="pStockInicial" class="form-control" value="8" min="0">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="cerrarModalNuevaPrenda()" class="btn-refresh" style="padding: 10px 16px;">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-deliver" style="padding: 10px 20px;">
+                        Guardar Prenda en Catálogo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script>
+        // Guardia de seguridad: Solo Administrador tiene acceso a la gestión global
+        Auth.guard(3, ['Administrador'], 'login.html');
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LePetit — Iniciar Sesión y Control de Accesos</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-page-wrapper {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            padding: 36px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .login-brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .login-brand h1 {
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .login-brand span {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-secondary);
+        }
+
+        .login-alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        .login-alert.warning {
+            display: block;
+            background: #fff8e6;
+            border: 1px solid #ffd57a;
+            color: #9a6b00;
+        }
+
+        .login-alert.error {
+            display: block;
+            background: #fdeeee;
+            border: 1px solid #f6b3b3;
+            color: #c5221f;
+        }
+
+        .login-alert.success {
+            display: block;
+            background: #eafbf0;
+            border: 1px solid #a3e6be;
+            color: #1b7a3e;
+        }
+
+        .demo-roles-box {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .demo-roles-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .demo-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-btn {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-color);
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .demo-btn:hover {
+            background: #ffffff;
+            border-color: var(--text-primary);
+        }
+
+        .demo-btn b {
+            color: var(--text-primary);
+        }
+
+        .demo-role-pill {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .pill-admin { background: #1c1c1c; color: #c5a059; }
+        .pill-vendor { background: #eff6ff; color: #2563eb; }
+        .pill-client { background: #eafbf0; color: #1b7a3e; }
+    </style>
+</head>
+<body>
+
+    <!-- Header simple -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand-logo">
+                <a href="index.html">LePetit</a>
+                <span class="brand-sub">Control de Acceso</span>
+            </div>
+            <a href="index.html" style="font-size: 0.85rem; color: var(--text-secondary);">← Volver a la Tienda</a>
+        </div>
+    </header>
+
+    <div class="login-page-wrapper">
+        <div class="login-card">
+            
+            <div class="login-brand">
+                <h1>LePetit</h1>
+                <span>Autenticación de Usuarios</span>
+            </div>
+
+            <!-- Alerta dinámica de permisos -->
+            <div id="loginAlertBox" class="login-alert"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="inputCorreo">Correo electrónico corporativo o personal</label>
+                    <input type="email" id="inputCorreo" class="form-control" placeholder="ejemplo@lepetit.pe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputPassword">Contraseña</label>
+                    <input type="password" id="inputPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" id="btnSubmitLogin" class="btn-checkout" style="margin-top: 10px; width: 100%;">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <!-- Sección de Demostración para Evaluación Académica UTP -->
+            <div class="demo-roles-box">
+                <div class="demo-roles-title">Accesos Rápidos de Demostración (Roles UTP):</div>
+                
+                <div class="demo-btn-group">
+                    <!-- 1. Administrador General -->
+                    <button type="button" class="demo-btn" onclick="quickLogin('admin@lepetit.pe', 'admin123')">
+                        <div>
+                            <b>Omar Tito</b>
+                            <div style="font-size: 0.72rem; color: #666;">admin@lepetit.pe (Control total)</div>
+                        </div>
+                        <span class="demo-role-pill pill-admin">Administrador</span>
+                    </button>
+
+                    <!-- 2. Vendedora Tienda Miraflores -->
+                    <button type="button" class="demo-btn" onclick="quickLogin('vendedor.miraflores@lepetit.pe', 'vendedor123')">
+                        <div>
+                            <b>Ana Martínez</b>
+                            <div style="font-size: 0.72rem; color: #666;">vendedor.miraflores@lepetit.pe</div>
+                        </div>
+                        <span class="demo-role-pill pill-vendor">Tienda Miraflores</span>
+                    </button>
+
+                    <!-- 3. Vendedor Tienda Surco -->
+                    <button type="button" class="demo-btn" onclick="quickLogin('vendedor.surco@lepetit.pe', 'vendedor123')">
+                        <div>
+                            <b>Claudio Mendoza</b>
+                            <div style="font-size: 0.72rem; color: #666;">vendedor.surco@lepetit.pe</div>
+                        </div>
+                        <span class="demo-role-pill pill-vendor">Tienda Surco</span>
+                    </button>
+
+                    <!-- 4. Cliente Registrado -->
+                    <button type="button" class="demo-btn" onclick="quickLogin('valentina.rojas@gmail.com', 'cliente123')">
+                        <div>
+                            <b>Valentina Rojas</b>
+                            <div style="font-size: 0.72rem; color: #666;">valentina.rojas@gmail.com</div>
+                        </div>
+                        <span class="demo-role-pill pill-client">Cliente</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkRedirectReason();
+            setupLoginForm();
+        });
+
+        function checkRedirectReason() {
+            const params = new URLSearchParams(window.location.search);
+            const reason = params.get('reason');
+            const from = params.get('from') || '';
+            const required = params.get('required') || '';
+            const alertBox = document.getElementById('loginAlertBox');
+
+            if (!alertBox) return;
+
+            if (reason === 'unauthenticated') {
+                alertBox.className = 'login-alert warning';
+                alertBox.textContent = `Para ingresar a "${from}", debes iniciar sesión primero con una cuenta autorizada.`;
+            } else if (reason === 'forbidden' || reason === 'role_mismatch') {
+                alertBox.className = 'login-alert error';
+                alertBox.textContent = `Acceso Denegado: La sección "${from}" está reservada exclusivamente para personal con rol: ${required || 'Administrador / Tienda'}. Inicia sesión con la cuenta adecuada.`;
+            }
+        }
+
+        function setupLoginForm() {
+            const form = document.getElementById('loginForm');
+            if (!form) return;
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const correo = document.getElementById('inputCorreo').value.trim();
+                const password = document.getElementById('inputPassword').value;
+                await ejecutarLogin(correo, password);
+            });
+        }
+
+        async function quickLogin(correo, pass) {
+            document.getElementById('inputCorreo').value = correo;
+            document.getElementById('inputPassword').value = pass;
+            await ejecutarLogin(correo, pass);
+        }
+
+        async function ejecutarLogin(correo, password) {
+            const alertBox = document.getElementById('loginAlertBox');
+            const submitBtn = document.getElementById('btnSubmitLogin');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verificando credenciales...';
+
+            try {
+                const res = await API.login(correo, password);
+
+                if (res.success && res.usuario) {
+                    Auth.setSession(res.usuario, res.token);
+                    
+                    alertBox.className = 'login-alert success';
+                    alertBox.textContent = `Sesión iniciada como ${res.usuario.nombre} (${res.usuario.rol}). Redirigiendo...`;
+
+                    // Redirección inteligente según el rol o la página previa
+                    setTimeout(() => {
+                        const params = new URLSearchParams(window.location.search);
+                        const from = params.get('from');
+
+                        if (from && !from.includes('login.html')) {
+                            // Validar si el usuario puede ir a la página de origen
+                            if (from.includes('admin') && res.usuario.rol !== 'Administrador') {
+                                window.location.href = res.usuario.rol === 'EncargadoTienda' ? 'vendedor.html' : 'index.html';
+                                return;
+                            }
+                            window.location.href = from;
+                            return;
+                        }
+
+                        // Destino por defecto según el rol
+                        if (res.usuario.rol === 'Administrador') {
+                            window.location.href = 'admin.html';
+                        } else if (res.usuario.rol === 'EncargadoTienda') {
+                            window.location.href = 'vendedor.html';
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 600);
+
+                } else {
+                    alertBox.className = 'login-alert error';
+                    alertBox.textContent = res.message || 'Credenciales incorrectas.';
+                }
+            } catch (err) {
+                alertBox.className = 'login-alert error';
+                alertBox.textContent = 'Error de conexión con el servidor.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Iniciar Sesión';
+            }
+        }
+    </script>
+</body>
+</html>

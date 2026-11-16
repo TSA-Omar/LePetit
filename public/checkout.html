@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LePetit — Finalizar Compra Click & Collect</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+
+    <!-- Header Checkout Simplificado y Seguro -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand-logo">
+                <a href="index.html">LePetit</a>
+                <span class="brand-sub">Finalizar Compra</span>
+            </div>
+            <div style="font-size: 0.85rem; color: #1b7a3e; display: flex; align-items: center; gap: 6px; font-weight: 600;">
+                <span>Compra 100% Segura</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="checkout-wrapper">
+
+        <!-- Barra de Pasos / Breadcrumb -->
+        <div class="checkout-steps-bar">
+            <a href="index.html" style="color: inherit;">← Seguir comprando</a>
+            <span>•</span>
+            <span>Carrito</span>
+            <span>></span>
+            <span class="active">Entrega Click & Collect</span>
+            <span>></span>
+            <span>Confirmación</span>
+        </div>
+
+        <div class="checkout-grid">
+
+            <!-- Columna Izquierda: Formulario de Compra -->
+            <div class="checkout-form-column">
+                <h1 class="checkout-main-title">Un paso más, ya es tuyo.</h1>
+                <p class="checkout-subtitle">Elige cómo quieres recibir tus nuevas prendas favoritas y asegura tu reserva inmediata.</p>
+
+                <form id="checkoutForm">
+                    
+                    <!-- 01 Tus datos -->
+                    <div class="checkout-card-section">
+                        <div class="section-header-title">
+                            <div>
+                                <span class="section-num">01</span>
+                                <span>Tus datos</span>
+                            </div>
+                            <span style="font-size: 0.78rem; color: #666;">Datos para la emisión del comprobante y retiro</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientEmail">Correo electrónico *</label>
+                            <input type="email" id="clientEmail" class="form-control" placeholder="ejemplo@correo.com" value="valentina.rojas@gmail.com" required>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="clientNombre">Nombre *</label>
+                                <input type="text" id="clientNombre" class="form-control" placeholder="Tu nombre" value="Valentina" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="clientApellidos">Apellidos *</label>
+                                <input type="text" id="clientApellidos" class="form-control" placeholder="Tus apellidos" value="Rojas" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="clientDni">DNI / Documento de Identidad *</label>
+                                <input type="text" id="clientDni" class="form-control" placeholder="8 dígitos" value="74561230" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="clientTelefono">Teléfono celular / WhatsApp *</label>
+                                <input type="tel" id="clientTelefono" class="form-control" placeholder="999 888 777" value="955443322" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 02 ¿Cómo prefieres recibirlo? -->
+                    <div class="checkout-card-section">
+                        <div class="section-header-title">
+                            <div>
+                                <span class="section-num">02</span>
+                                <span>¿Cómo prefieres recibirlo?</span>
+                            </div>
+                        </div>
+
+                        <div class="delivery-options">
+                            <!-- Opción 1: Envío a domicilio -->
+                            <div class="delivery-card" style="opacity: 0.7;">
+                                <div class="delivery-card-header">
+                                    <label class="delivery-card-label">
+                                        <input type="radio" name="delivery_type" value="domicilio" disabled>
+                                        <span>Envío a domicilio</span>
+                                    </label>
+                                    <span class="delivery-price-badge" style="color: #666;">Desde S/ 12.00</span>
+                                </div>
+                                <p style="font-size: 0.75rem; color: #888; margin-top: 6px; margin-left: 24px;">Entrega en 2 a 4 días hábiles en Lima.</p>
+                            </div>
+
+                            <!-- Opción 2: Recojo en Tienda (Click & Collect) - Seleccionada -->
+                            <div class="delivery-card selected">
+                                <div class="delivery-card-header">
+                                    <label class="delivery-card-label">
+                                        <input type="radio" name="delivery_type" value="click_collect" checked>
+                                        <span><b>Recojo en Tienda (Click & Collect)</b></span>
+                                    </label>
+                                    <span class="delivery-price-badge" style="color: #1b7a3e;">Gratis</span>
+                                </div>
+
+                                <div class="delivery-details-box">
+                                    <label for="checkoutSucursalSelect" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">
+                                        Selecciona tu sucursal de recojo:
+                                    </label>
+                                    <select id="checkoutSucursalSelect" class="store-select-field">
+                                        <!-- Inyectado dinámicamente -->
+                                    </select>
+
+                                    <div class="store-info-box" id="storeSelectedInfo">
+                                        <!-- Información de dirección y horarios -->
+                                    </div>
+
+                                    <div class="click-collect-alert">
+                                        <span>Te avisaremos por correo y WhatsApp cuando tu pedido esté listo para retirar en la sede.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 18px;">
+                            <label for="clientNotas">Notas adicionales para el equipo de tienda (opcional):</label>
+                            <input type="text" id="clientNotas" class="form-control" placeholder="Ej: Pasaré a recoger en el turno de la tarde...">
+                        </div>
+                    </div>
+
+                    <!-- 03 Pago -->
+                    <div class="checkout-card-section">
+                        <div class="section-header-title">
+                            <div>
+                                <span class="section-num">03</span>
+                                <span>Método de pago</span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <input type="radio" name="metodo_pago" value="Online" checked>
+                                <span>Tarjeta de Crédito / Débito (Visa, Mastercard, Amex)</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <input type="radio" name="metodo_pago" value="Yape/Plin">
+                                <span>Billetera Digital (Yape / Plin)</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <input type="radio" name="metodo_pago" value="Pago en Tienda">
+                                <span>Pago en Tienda al momento del retiro</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-confirm-order" id="btnSubmitOrder">
+                            <span>Confirmar Reserva Click & Collect</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Columna Derecha: Resumen "Tu Selección" -->
+            <div class="checkout-sidebar">
+                <div class="order-summary-card">
+                    <h3 class="summary-title">Tu selección</h3>
+
+                    <div class="summary-items-list" id="checkoutItemsList">
+                        <!-- Items inyectados -->
+                    </div>
+
+                    <!-- Cupón de descuento -->
+                    <div class="coupon-group">
+                        <input type="text" id="couponInput" placeholder="¿Tienes un cupón? (ej: LEPETIT10)">
+                        <button type="button" class="coupon-btn" onclick="aplicarCupon()">Aplicar</button>
+                    </div>
+
+                    <!-- Resumen Financiero -->
+                    <div class="pricing-lines">
+                        <div class="pricing-line">
+                            <span>Subtotal</span>
+                            <span id="checkoutSubtotal">S/ 0.00</span>
+                        </div>
+                        <div class="pricing-line" id="checkoutDiscountLine" style="display: none; color: #c5221f;">
+                            <span>Descuento aplicado</span>
+                            <span id="checkoutDiscountAmount">- S/ 0.00</span>
+                        </div>
+                        <div class="pricing-line">
+                            <span>Recojo en tienda</span>
+                            <span style="color: #1b7a3e; font-weight: 600;">Gratis</span>
+                        </div>
+                        <div class="pricing-line total-line">
+                            <span>Total a pagar</span>
+                            <span id="checkoutTotal">S/ 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Garantías y Beneficios -->
+                    <div class="trust-features">
+                        <div class="trust-item">
+                            <div>
+                                <b>Pruébalo con calma</b>
+                                <span>Tienes 30 días para realizar cambios en cualquiera de nuestras sucursales físicas.</span>
+                            </div>
+                        </div>
+                        <div class="trust-item">
+                            <div>
+                                <b>Atención en counter</b>
+                                <span>Atención personalizada y validación de tallas directamente en tienda.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal de Confirmación y Comprobante QR de Reserva -->
+    <div class="modal-overlay" id="orderSuccessModal">
+        <div class="confirmation-card">
+            <div class="confirmation-icon">✓</div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 6px;">¡Tu reserva ha sido confirmada!</h2>
+            <p style="font-size: 0.9rem; color: #64748b;">Hemos recibido tu orden y el personal de la tienda ya fue notificado para preparar tus prendas.</p>
+
+            <div class="reservation-code-pill" id="modalOrderCode">LP-0248</div>
+
+            <!-- Código QR Interactivo -->
+            <div class="qr-code-box" id="modalQrCode">
+                <!-- SVG QR inyectado por JS -->
+            </div>
+
+            <p style="font-size: 0.8rem; color: #666; margin-bottom: 14px;">
+                Presenta este código o código QR en el counter de recojo junto con tu DNI.
+            </p>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; text-align: left; font-size: 0.85rem; margin-bottom: 20px;">
+                <p><b>Sucursal de Retiro:</b> <span id="modalStoreName">-</span></p>
+                <p><b>Dirección:</b> <span id="modalStoreAddress">-</span></p>
+                <p><b>Cliente:</b> <span id="modalClientName">-</span> (DNI: <span id="modalClientDni">-</span>)</p>
+                <p><b>Total a pagar:</b> <span id="modalTotal" style="font-weight: 700; color: #0f172a;">-</span></p>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <a href="vendedor.html" class="btn-checkout" style="flex-grow: 1; text-align: center; background: #2563eb;">
+                    Ver en Panel de Vendedor (Tienda)
+                </a>
+                <a href="index.html" class="btn-refresh" style="flex-grow: 1; text-align: center; padding: 14px; font-weight: 600;">
+                    Volver a la Tienda
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/checkout.js"></script>
+</body>
+</html>
