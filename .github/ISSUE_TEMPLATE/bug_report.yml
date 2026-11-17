@@ -1,0 +1,58 @@
+name: Reporte de Incidencia (Bug)
+description: Reportar un fallo o comportamiento inesperado en el sistema LePetit (catálogo, reservas, inventario).
+title: "[BUG]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar una incidencia en el sistema de ventas LePetit. Por favor complete los campos a continuación para facilitar el diagnóstico.
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo afectado
+      description: ¿En qué módulo se produjo la falla?
+      placeholder: "Ej: Catálogo, Carrito Click & Collect, Inventario por Sucursal, Panel Tienda"
+    validations:
+      required: true
+  - type: dropdown
+    id: sucursal
+    attributes:
+      label: Sucursal física relacionada
+      options:
+        - Miraflores
+        - Surco
+        - San Miguel
+        - Plaza Norte
+        - Todas / Plataforma Central
+    validations:
+      required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción detallada del incidente
+      description: Explique qué ocurrió y cuál era el comportamiento esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos-reproducir
+    attributes:
+      label: Pasos para reproducir
+      description: Detalle paso a paso cómo recrear el incidente.
+      placeholder: |
+        1. Ingresar a /checkout.html
+        2. Seleccionar la sede 'Miraflores'
+        3. Intentar reservar la prenda 'Blazer de lino'
+        4. Ocurre el error...
+    validations:
+      required: true
+  - type: dropdown
+    id: severidad
+    attributes:
+      label: Nivel de severidad
+      options:
+        - Alta (Bloquea ventas o entregas en counter)
+        - Media (Afecta parcialmente una funcionalidad)
+        - Baja (Detalle visual o estético menor)
+    validations:
+      required: true

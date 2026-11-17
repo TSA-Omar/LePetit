@@ -1,0 +1,41 @@
+name: Solicitud de Nueva Funcionalidad (Feature)
+description: Sugerir una nueva característica o mejora para el sistema LePetit.
+title: "[FEATURE]: "
+labels: ["enhancement", "proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por proponer una mejora para el sistema omnicanal de LePetit Moda & Retail.
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo o área objetivo
+      description: ¿A qué componente o flujo de trabajo aplica esta mejora?
+      placeholder: "Ej: Notificaciones al cliente, Counter de entrega, Control de stock"
+    validations:
+      required: true
+  - type: textarea
+    id: justificacion
+    attributes:
+      label: Justificación del negocio
+      description: ¿Qué necesidad comercial o beneficio operativo resuelve esta función?
+    validations:
+      required: true
+  - type: textarea
+    id: solucion-propuesta
+    attributes:
+      label: Descripción de la solución propuesta
+      description: Detalle cómo debería comportarse el sistema con esta nueva funcionalidad.
+    validations:
+      required: true
+  - type: dropdown
+    id: impacto
+    attributes:
+      label: Impacto esperado en la operación
+      options:
+        - Alto (Optimiza tiempo de entrega en tienda o incrementa conversión)
+        - Medio (Facilita la experiencia de usuario o control de inventario)
+        - Bajo (Mejora cosmética o de conveniencia menor)
+    validations:
+      required: true

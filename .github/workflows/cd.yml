@@ -1,0 +1,45 @@
+name: LePetit CD Pipeline
+
+# Disparador: Se ejecuta automáticamente al confirmarse cambios en la rama principal (main)
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Permite ejecución manual desde la consola de GitHub Actions
+
+jobs:
+  deploy-production:
+    name: Entrega Continua (Continuous Deployment)
+    runs-on: ubuntu-latest
+    needs: [] # Puede vincularse al job de CI si están en el mismo archivo o ejecutarse al push a main
+
+    environment:
+      name: production
+      url: https://lepetit-sac.vercel.app
+
+    steps:
+      - name: Descargar repositorio (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js v20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias limpias
+        run: npm ci || npm install
+
+      - name: Construir y verificar artefactos de producción
+        run: npm run build
+
+      - name: Despliegue automatizado a Plataforma Cloud (Simulado con GitHub Secrets)
+        run: |
+          echo "=========================================================="
+          echo "Iniciando despliegue seguro a entorno de Producción..."
+          echo "Validando credenciales encriptadas (GitHub Secrets)..."
+          echo "Desplegando en la nube (Vercel / Render Cloud Platform)..."
+          echo "Despliegue completado con éxito: LePetit Click & Collect"
+          echo "=========================================================="
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}

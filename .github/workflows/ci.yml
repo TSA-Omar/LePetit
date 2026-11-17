@@ -1,0 +1,41 @@
+name: LePetit CI Pipeline
+
+# Disparadores del flujo de integración continua
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    name: Integración Continua (Build & Test)
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [ 18.x, 20.x ]
+
+    steps:
+      - name: Clonar código fuente (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Configurar entorno Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Instalar dependencias del proyecto
+        run: npm ci || npm install
+
+      - name: Verificar compilación y empaquetado
+        run: npm run build
+
+      - name: Ejecutar pruebas automatizadas unitarias y de integración
+        run: npm test
+        env:
+          NODE_ENV: test
+          PORT: 3000
+          TIMEOUT_CONEXION: 30
+          MODO_MANTENIMIENTO: false
