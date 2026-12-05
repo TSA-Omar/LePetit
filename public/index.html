@@ -16,7 +16,7 @@
     <div class="announcement-bar">
         <span><b>Click & Collect:</b> Compra online y retira en tienda gratis en 2 horas en nuestras sedes de Lima</span>
         <div class="announcement-links" id="announcementAuthArea">
-            <a href="login.html">Acceso Personal / Iniciar Sesión</a>
+            <a href="login.html">Iniciar Sesión</a>
         </div>
     </div>
 
@@ -50,13 +50,16 @@
                 <div id="headerAuthSection"></div>
 
                 <!-- Botón de Carrito con Contador Dinámico -->
-                <button class="cart-btn" onclick="toggleCartDrawer(true)" aria-label="Abrir Carrito" title="Ver bolsa de compras">
+                <button class="cart-btn" id="cartHeaderBtn" onclick="toggleCartDrawer(true)" aria-label="Abrir Carrito" title="Ver bolsa de compras">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
                     <span class="cart-badge-count" style="display: none;">0</span>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- Banner de Modo Consulta para Personal Interno (Vendedor / Admin) -->
+    <div id="staffPreviewBanner" style="display: none; background: #fff8e6; border-bottom: 1px solid #f0d799; padding: 10px 24px; justify-content: center; align-items: center; gap: 16px; font-size: 0.84rem; color: #5c4300; flex-wrap: wrap;"></div>
 
     <!-- Banner Hero -->
     <section class="hero-banner">
@@ -156,12 +159,10 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>Accesos y Control de Roles</h4>
-                <ul>
-                    <li><a href="login.html" style="color: var(--accent-gold);">Iniciar Sesión (Cliente / Vendedor / Admin)</a></li>
-                    <li><a href="login.html?from=vendedor.html">Panel de Tienda (Requiere rol Tienda/Admin)</a></li>
-                    <li><a href="login.html?from=admin.html">Panel Administrador (Requiere rol Admin)</a></li>
-                    <li><a href="/api/status" target="_blank">Diagnóstico API y PostgreSQL</a></li>
+                <h4 id="footerRoleHeading">Mi Cuenta</h4>
+                <ul id="footerRoleLinks">
+                    <li><a href="login.html" style="color: var(--accent-gold);">Iniciar Sesión</a></li>
+                    <li><a href="checkout.html">Finalizar Compra Click & Collect</a></li>
                 </ul>
             </div>
         </div>

@@ -127,6 +127,15 @@ exports.actualizarStock = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Parámetros inválidos' });
         }
 
+        // Restricción estricta por sucursal para EncargadoTienda
+        if (req.user && req.user.rol === 'EncargadoTienda' && sid !== req.user.sucursal_asignada_id) {
+            return res.status(403).json({
+                success: false,
+                code: 'STORE_FORBIDDEN',
+                message: 'Acceso denegado: Solo puede ajustar stock de su sucursal asignada.'
+            });
+        }
+
         if (db.isPgConnected()) {
             const sql = `
                 INSERT INTO inv_stock_local (variante_id, sucursal_id, cantidad_disponible, actualizado_en)

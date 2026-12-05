@@ -107,6 +107,8 @@ function renderProducts(products) {
         return;
     }
 
+    const isStaffUser = typeof Auth !== 'undefined' && Auth.isStaff();
+
     grid.innerHTML = products.map(product => {
         // Encontrar la primera variante con stock o la variante por defecto
         const variantes = product.variantes || [];
@@ -125,6 +127,12 @@ function renderProducts(products) {
             stockBadgeClass = 'low-stock';
             stockText = `Últimas ${cantDisponible} unidades`;
         }
+
+        const actionBtnHtml = isStaffUser
+            ? `<div style="text-align:center; padding:10px; border-radius:6px; background:#f4f4f5; color:#64748b; font-size:0.78rem; font-weight:600; margin-top:6px;">Solo consulta (Cuenta interna)</div>`
+            : `<button class="btn-add-cart" id="btn-add-${product.id}" ${cantDisponible === 0 ? 'disabled' : ''} onclick="handleAddToCart(${product.id})">
+                   <span>${cantDisponible === 0 ? 'Sin stock en sede' : 'Agregar a la bolsa'}</span>
+               </button>`;
 
         return `
             <div class="product-card" id="card-p-${product.id}">
@@ -153,9 +161,7 @@ function renderProducts(products) {
                         <span id="stock-text-${product.id}">${stockText}</span>
                     </div>
 
-                    <button class="btn-add-cart" id="btn-add-${product.id}" ${cantDisponible === 0 ? 'disabled' : ''} onclick="handleAddToCart(${product.id})">
-                        <span>${cantDisponible === 0 ? 'Sin stock en sede' : 'Agregar a la bolsa'}</span>
-                    </button>
+                    ${actionBtnHtml}
                     
                     <button onclick="verDisponibilidadSedes(${product.id})" style="background: none; border: none; font-size: 0.76rem; color: #666; margin-top: 8px; text-decoration: underline; cursor: pointer;">
                         Ver stock en otras tiendas
@@ -182,23 +188,29 @@ function onVariantChange(productId) {
     const indText = document.getElementById(`stock-text-${productId}`);
     const btn = document.getElementById(`btn-add-${productId}`);
 
-    if (ind && indText && btn) {
+    if (ind && indText) {
         ind.className = 'stock-indicator';
         if (cantDisponible === 0) {
             ind.classList.add('out-of-stock');
             indText.textContent = 'Agotado en esta sede';
-            btn.disabled = true;
-            btn.innerHTML = `<span>Sin stock en sede</span>`;
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span>Sin stock en sede</span>`;
+            }
         } else if (cantDisponible <= 3) {
             ind.classList.add('low-stock');
             indText.textContent = `Últimas ${cantDisponible} unidades`;
-            btn.disabled = false;
-            btn.innerHTML = `<span>Agregar a la bolsa</span>`;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Agregar a la bolsa</span>`;
+            }
         } else {
             ind.classList.add('in-stock');
             indText.textContent = `Stock disponible (${cantDisponible} unids)`;
-            btn.disabled = false;
-            btn.innerHTML = `<span>Agregar a la bolsa</span>`;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Agregar a la bolsa</span>`;
+            }
         }
     }
 }
@@ -276,6 +288,9 @@ async function verDisponibilidadSedes(productId) {
             modal = document.createElement('div');
             modal.id = 'stockSedesModal';
             modal.className = 'modal-overlay';
+            modal.addEventListener('click', (ev) => {
+                if (ev.target === modal) modal.classList.remove('active');
+            });
             document.body.appendChild(modal);
         }
 
@@ -332,3 +347,106 @@ async function verDisponibilidadSedes(productId) {
         console.error('Error al ver disponibilidad:', e);
     }
 }
+
+// Modal "Mis Reservas" exclusivo para que el cliente consulte únicamente sus propios pedidos
+async function abrirMisReservasModal() {
+    if (typeof Auth === 'undefined' || !Auth.isLoggedIn()) {
+        window.location.href = 'login.html?from=index.html';
+        return;
+    }
+
+    let modal = document.getElementById('misReservasModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'misReservasModal';
+        modal.className = 'modal-overlay';
+        modal.addEventListener('click', (ev) => {
+            if (ev.target === modal) modal.classList.remove('active');
+        });
+        document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+        <div class="confirmation-card" style="text-align: left; max-width: 680px; max-height: 85vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                <div>
+                    <h3 style="font-size: 1.25rem;">Mis Reservas Click & Collect</h3>
+                    <p style="font-size: 0.8rem; color: #666;">Historial personal de pedidos realizados con tu cuenta</p>
+                </div>
+                <button onclick="document.getElementById('misReservasModal').classList.remove('active')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="misReservasContenido" style="padding: 20px 0; text-align: center; color: #666;">
+                Cargando tus reservas...
+            </div>
+        </div>
+    `;
+    modal.classList.add('active');
+
+    try {
+        const res = await API.getMisReservas();
+        const cont = document.getElementById('misReservasContenido');
+        if (!cont) return;
+
+        if (!res.success) {
+            cont.innerHTML = `<p style="color:#c5221f;">${res.message || 'No se pudieron cargar tus reservas.'}</p>`;
+            return;
+        }
+
+        const lista = res.data || [];
+        if (lista.length === 0) {
+            cont.innerHTML = `
+                <p style="color:#666; margin-bottom: 12px;">Aún no tienes reservas registradas con tu cuenta.</p>
+                <button class="btn-checkout" onclick="document.getElementById('misReservasModal').classList.remove('active')">Explorar Catálogo</button>
+            `;
+            return;
+        }
+
+        cont.style.textAlign = 'left';
+        cont.innerHTML = lista.map(r => {
+            let statusColor = '#9a6b00';
+            let statusBg = '#fff8e6';
+            if (r.estado_reserva === 'Listo para recojo') {
+                statusColor = '#1b7a3e';
+                statusBg = '#eafbf0';
+            } else if (r.estado_reserva === 'Entregado') {
+                statusColor = '#334155';
+                statusBg = '#f1f5f9';
+            }
+            const itemsHtml = (r.items || []).map(it =>
+                `<li style="font-size:0.82rem; color:#444;">${it.nombre_prenda || 'Prenda'} (${it.color || ''}, Talla ${it.talla || ''}) x ${it.cantidad}</li>`
+            ).join('');
+
+            return `
+                <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #fafafa;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <b style="font-size:0.95rem;">Pedido #${r.codigo_reserva}</b>
+                            <span style="font-size:0.78rem; color:#666; margin-left:8px;">${new Date(r.fecha_reserva).toLocaleDateString('es-PE')}</span>
+                        </div>
+                        <span style="font-size:0.75rem; font-weight:600; padding:3px 10px; border-radius:12px; color:${statusColor}; background:${statusBg};">
+                            ${r.estado_reserva}
+                        </span>
+                    </div>
+                    <p style="font-size:0.82rem; color:#555; margin-bottom:6px;">
+                        <b>Sede de recojo:</b> ${r.sucursal_nombre || 'Sucursal LePetit'} — ${r.sucursal_direccion || ''}
+                    </p>
+                    <ul style="padding-left: 18px; margin: 6px 0;">${itemsHtml}</ul>
+                    <div style="text-align:right; font-weight:700; font-size:0.9rem; margin-top:8px;">
+                        Total: S/ ${parseFloat(r.total).toFixed(2)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        const cont = document.getElementById('misReservasContenido');
+        if (cont) cont.innerHTML = `<p style="color:#c5221f;">Error de conexión al consultar tus reservas.</p>`;
+    }
+}
+
+// Abrir modal de Mis Reservas automáticamente si llega con ?mis_reservas=1
+document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mis_reservas') === '1' && typeof Auth !== 'undefined' && Auth.isLoggedIn() && !Auth.isStaff()) {
+        setTimeout(abrirMisReservasModal, 250);
+    }
+});

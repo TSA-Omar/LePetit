@@ -241,8 +241,16 @@
                 alertBox.className = 'login-alert warning';
                 alertBox.textContent = `Para ingresar a "${from}", debes iniciar sesión primero con una cuenta autorizada.`;
             } else if (reason === 'forbidden' || reason === 'role_mismatch') {
+                const currentUser = Auth.getUser();
+                const homeUrl = currentUser ? Auth.getHomeByRole(currentUser.rol) : 'index.html';
+                const homeLabel = currentUser
+                    ? (currentUser.rol === 'Administrador' ? 'Volver al Panel Administrador' : currentUser.rol === 'EncargadoTienda' ? 'Volver a mi Panel de Tienda' : 'Volver a la Tienda')
+                    : 'Volver a la Tienda';
                 alertBox.className = 'login-alert error';
-                alertBox.textContent = `Acceso Denegado: La sección "${from}" está reservada exclusivamente para personal con rol: ${required || 'Administrador / Tienda'}. Inicia sesión con la cuenta adecuada.`;
+                alertBox.innerHTML = `
+                    <div><b>Acceso Denegado:</b> La sección "${from}" está reservada exclusivamente para personal con rol: <b>${required || 'Administrador / Tienda'}</b>.</div>
+                    ${currentUser ? `<div style="margin-top:8px;">Tu sesión actual es <b>${currentUser.nombre} (${currentUser.rol})</b>. <a href="${homeUrl}" style="color:#c5221f; font-weight:700; text-decoration:underline;">${homeLabel}</a> o inicia sesión con otra cuenta.</div>` : ''}
+                `;
             }
         }
 
@@ -286,9 +294,17 @@
                         const from = params.get('from');
 
                         if (from && !from.includes('login.html')) {
-                            // Validar si el usuario puede ir a la página de origen
+                            // Validar estrictamente si el rol puede acceder a la página de origen
                             if (from.includes('admin') && res.usuario.rol !== 'Administrador') {
-                                window.location.href = res.usuario.rol === 'EncargadoTienda' ? 'vendedor.html' : 'index.html';
+                                window.location.href = Auth.getHomeByRole(res.usuario.rol);
+                                return;
+                            }
+                            if (from.includes('vendedor') && res.usuario.rol !== 'EncargadoTienda' && res.usuario.rol !== 'Administrador') {
+                                window.location.href = Auth.getHomeByRole(res.usuario.rol);
+                                return;
+                            }
+                            if (from.includes('checkout') && (res.usuario.rol === 'EncargadoTienda' || res.usuario.rol === 'Administrador')) {
+                                window.location.href = Auth.getHomeByRole(res.usuario.rol);
                                 return;
                             }
                             window.location.href = from;
@@ -296,13 +312,7 @@
                         }
 
                         // Destino por defecto según el rol
-                        if (res.usuario.rol === 'Administrador') {
-                            window.location.href = 'admin.html';
-                        } else if (res.usuario.rol === 'EncargadoTienda') {
-                            window.location.href = 'vendedor.html';
-                        } else {
-                            window.location.href = 'index.html';
-                        }
+                        window.location.href = Auth.getHomeByRole(res.usuario.rol);
                     }, 600);
 
                 } else {

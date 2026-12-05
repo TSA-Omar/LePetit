@@ -260,8 +260,8 @@
             </div>
 
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <a href="vendedor.html" class="btn-checkout" style="flex-grow: 1; text-align: center; background: #2563eb;">
-                    Ver en Panel de Vendedor (Tienda)
+                <a href="index.html?mis_reservas=1" id="btnModalMisReservas" class="btn-checkout" style="flex-grow: 1; text-align: center; background: #1c1c1c; display: none;">
+                    Ver Mis Reservas
                 </a>
                 <a href="index.html" class="btn-refresh" style="flex-grow: 1; text-align: center; padding: 14px; font-weight: 600;">
                     Volver a la Tienda
@@ -272,6 +272,10 @@
 
     <!-- Scripts -->
     <script src="js/auth.js"></script>
+    <script>
+        // El flujo de compra y checkout es exclusivo para clientes/visitantes
+        Auth.guardClientOnly();
+    </script>
     <script src="js/api.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/checkout.js"></script>

@@ -23,9 +23,10 @@
             </div>
 
             <ul class="sidebar-menu">
-                <li><a href="index.html"><span>Ir a Tienda Online</span></a></li>
-                <li><a href="vendedor.html" class="active"><span>Reservas Web</span></a></li>
-                <li id="adminMenuLink" style="display: none;"><a href="admin.html"><span>Inventario Global</span></a></li>
+                <li><a href="#" id="navReservasSede" class="active" onclick="switchVendorTab('reservas'); return false;"><span>Reservas de mi Sede</span></a></li>
+                <li><a href="#" id="navStockSede" onclick="switchVendorTab('stock'); return false;"><span>Stock de mi Sede</span></a></li>
+                <li><a href="index.html"><span>Ver Catálogo (Consulta)</span></a></li>
+                <li id="adminMenuLink" style="display: none;"><a href="admin.html"><span>Panel Administrador (Global)</span></a></li>
             </ul>
 
             <div class="sidebar-footer" id="vendorUserFooter">
@@ -46,9 +47,9 @@
             <!-- Topbar Superior -->
             <header class="panel-topbar">
                 <div class="topbar-breadcrumb">
-                    <span>Administración</span>
+                    <span id="vendorBreadcrumbRoot">Panel de Tienda</span>
                     <span>></span>
-                    <b>Reservas Web</b>
+                    <b id="vendorBreadcrumbSection">Reservas Web</b>
                 </div>
 
                 <div class="topbar-actions">
@@ -70,82 +71,126 @@
             <!-- Contenido del Panel -->
             <div class="panel-content">
                 
-                <div class="panel-header-title">
-                    <h1>Reservas Web</h1>
-                    <p>Organiza tus pedidos online a preparar para recojo en tienda (Click & Collect)</p>
+                <!-- Sección 1: Reservas Web de la Sede -->
+                <div id="vendorSectionReservas">
+                    <div class="panel-header-title">
+                        <h1>Reservas Web</h1>
+                        <p id="vendorPanelSubtitle">Organiza los pedidos online asignados a tu sucursal para recojo en tienda (Click & Collect)</p>
+                    </div>
+
+                    <!-- Tarjetas de Métricas (KPIs) -->
+                    <div class="kpis-grid">
+                        <div class="kpi-card blue">
+                            <div class="kpi-title">
+                                <span>Reservas activas</span>
+                            </div>
+                            <div class="kpi-value" id="kpiReservasActivas">0</div>
+                            <div class="kpi-subtitle">En la cola de esta sede</div>
+                        </div>
+
+                        <div class="kpi-card yellow">
+                            <div class="kpi-title">
+                                <span>Pendientes de empaque</span>
+                            </div>
+                            <div class="kpi-value" id="kpiPendientesEmpaque">0</div>
+                            <div class="kpi-subtitle">Por preparar en bodega</div>
+                        </div>
+
+                        <div class="kpi-card green">
+                            <div class="kpi-title">
+                                <span>Listas para recojo</span>
+                            </div>
+                            <div class="kpi-value" id="kpiListasRecojo">0</div>
+                            <div class="kpi-subtitle">Esperando al cliente en counter</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Cola de Reservas Click & Collect -->
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <div class="table-card-title">
+                                <span>Cola de Reservas Click & Collect</span>
+                            </div>
+
+                            <div class="table-filters">
+                                <input type="text" id="searchReservaInput" class="table-search-input" placeholder="Buscar por pedido o cliente...">
+                                
+                                <select id="filterEstado" class="table-select-filter">
+                                    <option value="Todos">Todos los estados</option>
+                                    <option value="Pendiente de empaque">Pendientes de empaque</option>
+                                    <option value="Listo para recojo">Listas para recojo</option>
+                                    <option value="Entregado">Entregadas</option>
+                                </select>
+
+                                <button class="btn-export" onclick="alert('Exportando listado de pedidos de la sede a formato CSV/Excel...')">
+                                    <span>Exportar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID de Pedido</th>
+                                        <th>Nombre de Cliente</th>
+                                        <th>Artículos</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reservasTableBody">
+                                    <!-- Filas inyectadas por vendedor.js -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-footer">
+                            <span id="reservasCountFooter">Mostrando 0 reservas</span>
+                            <span>Se notifica al cliente automáticamente al cambiar de estado.</span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Tarjetas de Métricas (KPIs) -->
-                <div class="kpis-grid">
-                    <div class="kpi-card blue">
-                        <div class="kpi-title">
-                            <span>Reservas activas</span>
-                        </div>
-                        <div class="kpi-value" id="kpiReservasActivas">8</div>
-                        <div class="kpi-subtitle">En la cola actual</div>
+                <!-- Sección 2: Stock Local de la Sede Asignada -->
+                <div id="vendorSectionStock" style="display: none;">
+                    <div class="panel-header-title">
+                        <h1>Stock Físico de mi Sede</h1>
+                        <p>Control y ajuste de inventario disponible únicamente en tu sucursal asignada</p>
                     </div>
 
-                    <div class="kpi-card yellow">
-                        <div class="kpi-title">
-                            <span>Pendientes de empaque</span>
-                        </div>
-                        <div class="kpi-value" id="kpiPendientesEmpaque">5</div>
-                        <div class="kpi-subtitle">Por preparar en bodega</div>
-                    </div>
-
-                    <div class="kpi-card green">
-                        <div class="kpi-title">
-                            <span>Listas para recojo</span>
-                        </div>
-                        <div class="kpi-value" id="kpiListasRecojo">3</div>
-                        <div class="kpi-subtitle">Esperando al cliente en counter</div>
-                    </div>
-                </div>
-
-                <!-- Tabla de Cola de Reservas Click & Collect -->
-                <div class="table-card">
-                    <div class="table-card-header">
-                        <div class="table-card-title">
-                            <span>Cola de Reservas Click & Collect</span>
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <div class="table-card-title">
+                                <span id="vendorStockTableTitle">Inventario Local de Sucursal</span>
+                            </div>
+                            <div class="table-filters">
+                                <input type="text" id="searchStockSedeInput" class="table-search-input" placeholder="Filtrar por prenda, color o SKU...">
+                            </div>
                         </div>
 
-                        <div class="table-filters">
-                            <input type="text" id="searchReservaInput" class="table-search-input" placeholder="Buscar por pedido o cliente...">
-                            
-                            <select id="filterEstado" class="table-select-filter">
-                                <option value="Todos">Todos los estados</option>
-                                <option value="Pendiente de empaque">Pendientes de empaque</option>
-                                <option value="Listo para recojo">Listas para recojo</option>
-                                <option value="Entregado">Entregadas</option>
-                            </select>
-
-                            <button class="btn-export" onclick="alert('Exportando listado de pedidos a formato CSV/Excel...')">
-                                <span>Exportar</span>
-                            </button>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Prenda & SKU</th>
+                                        <th>Categoría</th>
+                                        <th>Variante</th>
+                                        <th>Stock Disponible</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vendorStockTableBody">
+                                    <!-- Filas inyectadas por vendedor.js -->
+                                </tbody>
+                            </table>
                         </div>
-                    </div>
 
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>ID de Pedido</th>
-                                    <th>Nombre de Cliente</th>
-                                    <th>Artículos</th>
-                                    <th>Total</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reservasTableBody">
-                                <!-- Filas inyectadas por vendedor.js -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="table-footer">
-                        <span id="reservasCountFooter">Mostrando 8 de 8 reservas</span>
-                        <span>Se notifica al cliente automáticamente al cambiar de estado.</span>
+                        <div class="table-footer">
+                            <span id="vendorStockFooter">Permiso limitado únicamente a la sucursal asignada.</span>
+                            <span>Control de Stock Local</span>
+                        </div>
                     </div>
                 </div>
 

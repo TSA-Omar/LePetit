@@ -78,7 +78,7 @@ const mockDatabase = {
         {
             id: 1,
             codigo_reserva: 'LP-0248',
-            cliente_id: 4,
+            cliente_id: null,
             cliente_nombre: 'Lucía',
             cliente_apellidos: 'Fernández Ruiz',
             cliente_correo: 'lucia.fernandez@gmail.com',
@@ -129,8 +129,8 @@ const mockDatabase = {
             codigo_reserva: 'LP-0246',
             cliente_id: 4,
             cliente_nombre: 'Valentina',
-            cliente_apellidos: 'Torres Lima',
-            cliente_correo: 'valentina.torres@gmail.com',
+            cliente_apellidos: 'Rojas',
+            cliente_correo: 'valentina.rojas@gmail.com',
             cliente_dni: '74561230',
             cliente_telefono: '955443322',
             sucursal_recojo_id: 1,
@@ -292,6 +292,54 @@ const mockDatabase = {
             items: [
                 { id: 11, variante_id: 2, nombre_prenda: 'Blazer de lino Alma', color: 'Marfil', talla: 'M', cantidad: 1, precio_unitario: 249.00, subtotal: 249.00 },
                 { id: 12, variante_id: 6, nombre_prenda: 'Top de punto Olivia', color: 'Terracota', talla: 'M', cantidad: 1, precio_unitario: 119.00, subtotal: 119.00 }
+            ]
+        },
+        {
+            id: 10,
+            codigo_reserva: 'LP-0250',
+            cliente_id: null,
+            cliente_nombre: 'Fernando',
+            cliente_apellidos: 'Quispe Morales',
+            cliente_correo: 'fernando.quispe@gmail.com',
+            cliente_dni: '74128930',
+            cliente_telefono: '988776655',
+            sucursal_recojo_id: 2,
+            metodo_entrega: 'Click & Collect',
+            metodo_pago: 'Yape/Plin',
+            estado_reserva: 'Pendiente de empaque',
+            subtotal: 249.00,
+            descuento: 0.00,
+            costo_envio: 0.00,
+            total: 249.00,
+            codigo_qr: 'QR-LP-0250-SURCO',
+            notas_entrega: 'Retiro en sede Surco - Chacarilla',
+            fecha_reserva: new Date(Date.now() - 1 * 3600000).toISOString(),
+            items: [
+                { id: 13, variante_id: 1, nombre_prenda: 'Blazer de lino Alma', color: 'Marfil', talla: 'S', cantidad: 1, precio_unitario: 249.00, subtotal: 249.00 }
+            ]
+        },
+        {
+            id: 11,
+            codigo_reserva: 'LP-0251',
+            cliente_id: null,
+            cliente_nombre: 'Gabriela',
+            cliente_apellidos: 'Vega Salas',
+            cliente_correo: 'gabriela.vega@gmail.com',
+            cliente_dni: '75239814',
+            cliente_telefono: '966442211',
+            sucursal_recojo_id: 2,
+            metodo_entrega: 'Click & Collect',
+            metodo_pago: 'Online',
+            estado_reserva: 'Listo para recojo',
+            subtotal: 189.00,
+            descuento: 0.00,
+            costo_envio: 0.00,
+            total: 189.00,
+            codigo_qr: 'QR-LP-0251-SURCO',
+            notas_entrega: 'Listo en counter Surco',
+            fecha_reserva: new Date(Date.now() - 4 * 3600000).toISOString(),
+            items: [
+                { id: 14, variante_id: 9, nombre_prenda: 'Pantalón sastre Milano', color: 'Beige', talla: 'M', cantidad: 1, precio_unitario: 189.00, subtotal: 189.00 }
             ]
         }
     ]

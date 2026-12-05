@@ -47,14 +47,14 @@ async function startServer() {
 
     const server = app.listen(config.PORT, () => {
         console.log('================================================================');
-        console.log(` ✨ ${config.APP_NAME} v${config.API_VERSION}`);
-        console.log(` 🚀 Servidor web activo en: http://localhost:${config.PORT}`);
+        console.log(` ${config.APP_NAME} v${config.API_VERSION}`);
+        console.log(` Servidor web activo en: http://localhost:${config.PORT}`);
         console.log('================================================================');
-        console.log(` 🛍️  Portal Cliente:       http://localhost:${config.PORT}/`);
-        console.log(` 🛒  Checkout Click&Collect: http://localhost:${config.PORT}/checkout.html`);
-        console.log(` 👔  Panel Vendedor:       http://localhost:${config.PORT}/vendedor.html`);
-        console.log(` ⚙️  Panel Administrador:  http://localhost:${config.PORT}/admin.html`);
-        console.log(` 🔌  API Status:           http://localhost:${config.PORT}/api/status`);
+        console.log(` Portal Cliente:         http://localhost:${config.PORT}/`);
+        console.log(` Checkout Click&Collect: http://localhost:${config.PORT}/checkout.html`);
+        console.log(` Panel Vendedor:         http://localhost:${config.PORT}/vendedor.html`);
+        console.log(` Panel Administrador:    http://localhost:${config.PORT}/admin.html`);
+        console.log(` API Status:             http://localhost:${config.PORT}/api/status`);
         console.log('================================================================');
     });
 

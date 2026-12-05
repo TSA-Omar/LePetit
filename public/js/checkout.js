@@ -235,6 +235,12 @@ function mostrarComprobanteReserva(reservaData, clienteData) {
         qrContainer.innerHTML = generateSimpleQRSvg(reservaData.codigo_reserva);
     }
 
+    // Mostrar enlace a Mis Reservas únicamente si el cliente está autenticado
+    const btnMisReservas = document.getElementById('btnModalMisReservas');
+    if (btnMisReservas && typeof Auth !== 'undefined' && Auth.isLoggedIn() && !Auth.isStaff()) {
+        btnMisReservas.style.display = 'inline-block';
+    }
+
     modal.classList.add('active');
 }
 

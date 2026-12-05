@@ -35,12 +35,13 @@ router.get('/prendas/:id', catalogoCtrl.getPrendaById);
 
 // 3. Rutas de Creación y Consulta de Reservas (Clientes y Tienda)
 router.post('/reservas', reservasCtrl.crearReserva); // Cliente genera reserva
+router.get('/reservas/mias', requireAuth(1, ['ClienteRegistrado', 'EncargadoTienda', 'Administrador']), reservasCtrl.getMisReservas);
 router.get('/reservas/codigo/:codigo', reservasCtrl.getReservaByCodigo);
 
 // 4. Autenticación y Perfil
 router.post('/auth/login', authCtrl.login);
 router.get('/auth/me', authCtrl.me);
-router.get('/auth/usuarios', authCtrl.getUsuarios);
+router.get('/auth/usuarios', requireAuth(3, ['Administrador']), authCtrl.getUsuarios);
 
 // 5. Rutas de Tienda / Vendedor (Requiere rol EncargadoTienda o Administrador - Nivel 2+)
 router.get('/reservas', requireAuth(2, ['EncargadoTienda', 'Administrador']), reservasCtrl.getReservas);

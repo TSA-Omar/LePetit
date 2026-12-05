@@ -39,9 +39,19 @@ const API = {
         return await this.request('/sucursales');
     },
 
+    buildQuery(params = {}) {
+        const clean = {};
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                clean[key] = value;
+            }
+        });
+        const qs = new URLSearchParams(clean).toString();
+        return qs ? `?${qs}` : '';
+    },
+
     async getPrendas(params = {}) {
-        const query = new URLSearchParams(params).toString();
-        return await this.request(`/prendas?${query}`);
+        return await this.request(`/prendas${this.buildQuery(params)}`);
     },
 
     async getPrendaById(id) {
@@ -53,8 +63,11 @@ const API = {
     },
 
     async getReservas(params = {}) {
-        const query = new URLSearchParams(params).toString();
-        return await this.request(`/reservas?${query}`);
+        return await this.request(`/reservas${this.buildQuery(params)}`);
+    },
+
+    async getMisReservas() {
+        return await this.request('/reservas/mias');
     },
 
     async getReservaByCodigo(codigo) {

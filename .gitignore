@@ -22,3 +22,7 @@ obj/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Documentos Word locales
+*.doc
+*.docx

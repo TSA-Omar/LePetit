@@ -115,3 +115,91 @@ test('6. Transacción Click & Collect: Creación y registro de reserva', async (
     assert.strictEqual(data.success, true);
     assert.ok(data.data.codigo_reserva.startsWith('LP-'));
 });
+
+test('7. RBAC Cliente: Solo accede a sus propias reservas y se bloquean rutas de tienda/admin', async () => {
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: 'valentina.rojas@gmail.com', password: 'cliente123' })
+    });
+    const { token } = await loginRes.json();
+
+    // Sí puede consultar sus propias reservas
+    const miasRes = await fetch(`${baseUrl}/api/reservas/mias`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(miasRes.status, 200);
+    const miasData = await miasRes.json();
+    assert.strictEqual(miasData.success, true);
+    assert.ok(miasData.data.every(r => r.cliente_correo.toLowerCase() === 'valentina.rojas@gmail.com'));
+
+    // Bloqueado de cola global de reservas de tienda
+    const colaRes = await fetch(`${baseUrl}/api/reservas`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(colaRes.status, 403);
+
+    // Bloqueado del directorio de usuarios
+    const usersRes = await fetch(`${baseUrl}/api/auth/usuarios`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(usersRes.status, 403);
+});
+
+test('8. RBAC Vendedor: Solo accede a su sucursal asignada y se bloquean otras sedes y panel admin', async () => {
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: 'vendedor.miraflores@lepetit.pe', password: 'vendedor123' })
+    });
+    const { token } = await loginRes.json();
+
+    // Permitido en su propia sede (1 = Miraflores)
+    const ownStoreRes = await fetch(`${baseUrl}/api/reservas?sucursal_id=1`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(ownStoreRes.status, 200);
+    const ownStoreData = await ownStoreRes.json();
+    assert.ok(ownStoreData.data.every(r => r.sucursal_recojo_id === 1));
+
+    // Bloqueado en otra sede (2 = Surco)
+    const otherStoreRes = await fetch(`${baseUrl}/api/reservas?sucursal_id=2`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(otherStoreRes.status, 403);
+
+    // Bloqueado al intentar ajustar stock de otra sede (2 = Surco)
+    const otherStockRes = await fetch(`${baseUrl}/api/admin/stock`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ variante_id: 1, sucursal_id: 2, nueva_cantidad: 99 })
+    });
+    assert.strictEqual(otherStockRes.status, 403);
+
+    // Bloqueado de rutas exclusivas de Administrador
+    const invGlobalRes = await fetch(`${baseUrl}/api/admin/inventario`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    assert.strictEqual(invGlobalRes.status, 403);
+});
+
+test('9. RBAC Administrador: Acceso total a métricas, inventario global, usuarios y cualquier sede', async () => {
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: 'admin@lepetit.pe', password: 'admin123' })
+    });
+    const { token } = await loginRes.json();
+
+    const [metricas, inventario, usuarios, surco] = await Promise.all([
+        fetch(`${baseUrl}/api/admin/metricas`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${baseUrl}/api/admin/inventario`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${baseUrl}/api/auth/usuarios`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${baseUrl}/api/reservas?sucursal_id=2`, { headers: { 'Authorization': `Bearer ${token}` } })
+    ]);
+
+    assert.strictEqual(metricas.status, 200);
+    assert.strictEqual(inventario.status, 200);
+    assert.strictEqual(usuarios.status, 200);
+    assert.strictEqual(surco.status, 200);
+});

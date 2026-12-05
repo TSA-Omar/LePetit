@@ -23,10 +23,11 @@
             </div>
 
             <ul class="sidebar-menu">
-                <li><a href="index.html"><span>Ir a Tienda Online</span></a></li>
-                <li><a href="vendedor.html"><span>Reservas por Sede</span></a></li>
-                <li><a href="admin.html" class="active"><span>Inventario Global</span></a></li>
-                <li><a href="#" onclick="abrirModalNuevaPrenda()"><span>Registrar Prenda</span></a></li>
+                <li><a href="#" id="navAdminInventario" class="active" onclick="switchAdminTab('inventario'); return false;"><span>Inventario Global</span></a></li>
+                <li><a href="#" id="navAdminUsuarios" onclick="switchAdminTab('usuarios'); return false;"><span>Usuarios y Roles (RBAC)</span></a></li>
+                <li><a href="#" onclick="abrirModalNuevaPrenda(); return false;"><span>Registrar Prenda</span></a></li>
+                <li><a href="vendedor.html"><span>Supervisión de Reservas</span></a></li>
+                <li><a href="index.html"><span>Ver Catálogo (Consulta)</span></a></li>
             </ul>
 
             <div class="sidebar-footer">
@@ -106,7 +107,7 @@
                 </div>
 
                 <!-- Matriz de Inventario Multisede -->
-                <div class="table-card">
+                <div class="table-card" id="adminSectionInventario">
                     <div class="table-card-header">
                         <div class="table-card-title">
                             <span>Matriz de Stock en Tiempo Real por Sucursal (inv_stock_local)</span>
@@ -147,6 +148,38 @@
                     </div>
                 </div>
 
+                <!-- Sección Exclusiva de Administrador: Usuarios y Permisos RBAC -->
+                <div class="table-card" id="adminSectionUsuarios" style="display: none;">
+                    <div class="table-card-header">
+                        <div class="table-card-title">
+                            <span>Directorio de Usuarios y Control de Roles (RBAC)</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Correo</th>
+                                    <th>Rol Asignado</th>
+                                    <th>Nivel de Acceso</th>
+                                    <th>Sucursal Asignada</th>
+                                    <th>Permisos Efectivos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsuariosTableBody">
+                                <!-- Filas inyectadas por admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-footer">
+                        <span>Vista restringida exclusivamente a cuentas con rol Administrador (Nivel 3).</span>
+                        <span>Auditoría RBAC</span>
+                    </div>
+                </div>
+
             </div>
 
         </main>
@@ -154,7 +187,7 @@
     </div>
 
     <!-- Modal Registrar Nueva Prenda -->
-    <div class="modal-overlay" id="nuevaPrendaModal">
+    <div class="modal-overlay" id="nuevaPrendaModal" onclick="if(event.target === this) cerrarModalNuevaPrenda()">
         <div class="panel-modal" style="max-width: 580px;">
             <div class="panel-modal-header">
                 <h3>Registrar Nueva Prenda en Catálogo</h3>
@@ -226,7 +259,7 @@
                     <button type="button" onclick="cerrarModalNuevaPrenda()" class="btn-refresh" style="padding: 10px 16px;">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn-deliver" style="padding: 10px 20px;">
+                    <button type="submit" style="padding: 10px 20px; background: #1c1c1c; color: #ffffff; border-radius: 6px; font-weight: 600; font-size: 0.88rem;">
                         Guardar Prenda en Catálogo
                     </button>
                 </div>

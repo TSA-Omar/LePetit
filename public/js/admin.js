@@ -34,7 +34,61 @@ async function initAdmin() {
 
     await loadMetricas();
     await loadInventarioGlobal();
+    await loadUsuariosAdmin();
     setupAdminEvents();
+}
+
+function switchAdminTab(tab) {
+    const secInv = document.getElementById('adminSectionInventario');
+    const secUsr = document.getElementById('adminSectionUsuarios');
+    const navInv = document.getElementById('navAdminInventario');
+    const navUsr = document.getElementById('navAdminUsuarios');
+
+    if (secInv) secInv.style.display = tab === 'inventario' ? 'block' : 'none';
+    if (secUsr) secUsr.style.display = tab === 'usuarios' ? 'block' : 'none';
+    if (navInv) navInv.classList.toggle('active', tab === 'inventario');
+    if (navUsr) navUsr.classList.toggle('active', tab === 'usuarios');
+
+    if (tab === 'usuarios') loadUsuariosAdmin();
+}
+
+async function loadUsuariosAdmin() {
+    const tbody = document.getElementById('adminUsuariosTableBody');
+    if (!tbody) return;
+
+    try {
+        const res = await API.getUsuariosDemo();
+        if (!res.success) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#c5221f;">${res.message || 'Acceso restringido'}</td></tr>`;
+            return;
+        }
+        const usuarios = res.data || [];
+        tbody.innerHTML = usuarios.map(u => {
+            const suc = adminSucursales.find(s => s.id === u.sucursal_asignada_id);
+            let badgeStyle = 'background:#eafbf0; color:#1b7a3e;';
+            let permisos = 'Catálogo, carrito, checkout y Mis Reservas';
+            if (u.rol === 'Administrador') {
+                badgeStyle = 'background:#1c1c1c; color:#c5a059;';
+                permisos = 'Control total: Inventario 4 sedes, alta prendas, métricas y usuarios';
+            } else if (u.rol === 'EncargadoTienda') {
+                badgeStyle = 'background:#eff6ff; color:#2563eb;';
+                permisos = 'Reservas y stock únicamente de su sucursal asignada';
+            }
+
+            return `
+                <tr>
+                    <td><b>${u.nombre}</b></td>
+                    <td>${u.correo}</td>
+                    <td><span style="padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:600; ${badgeStyle}">${u.rol}</span></td>
+                    <td><b>Nivel ${u.nivel_acceso || 1}</b></td>
+                    <td>${u.rol === 'Administrador' ? 'Todas las sedes (Global)' : (suc ? suc.nombre : 'No aplica (Cliente)')}</td>
+                    <td style="font-size:0.8rem; color:#475569;">${permisos}</td>
+                </tr>
+            `;
+        }).join('');
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#c5221f;">Error al consultar usuarios.</td></tr>`;
+    }
 }
 
 async function loadMetricas() {
@@ -42,13 +96,14 @@ async function loadMetricas() {
         const res = await API.getAdminMetricas();
         if (res.success) {
             const m = res.data;
-            document.getElementById('mTotalVentas').textContent = `S/ ${parseFloat(m.ventas_totales || 0).toFixed(2)}`;
-            document.getElementById('mTotalReservas').textContent = m.total_reservas || 0;
-            document.getElementById('mTotalPrendas').textContent = m.total_prendas || 0;
-            document.getElementById('mTotalUnidades').textContent = m.total_unidades || 0;
-            document.getElementById('mPendientes').textContent = m.pendientes || 0;
-            document.getElementById('mListas').textContent = m.listas || 0;
-            document.getElementById('mEntregadas').textContent = m.entregadas || 0;
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('mTotalVentas', `S/ ${parseFloat(m.ventas_totales || 0).toFixed(2)}`);
+            setTxt('mTotalReservas', m.total_reservas || 0);
+            setTxt('mTotalPrendas', m.total_prendas || 0);
+            setTxt('mTotalUnidades', m.total_unidades || 0);
+            setTxt('mPendientes', m.pendientes || 0);
+            setTxt('mListas', m.listas || 0);
+            setTxt('mEntregadas', m.entregadas || 0);
         }
     } catch (e) {
         console.error('Error cargando métricas:', e);

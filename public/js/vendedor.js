@@ -6,6 +6,8 @@
 let vendorSucursales = [];
 let activeSucursalId = 1; // 1: Miraflores (Tienda Principal)
 let reservasData = [];
+let vendorStockData = [];
+let activeVendorTab = 'reservas';
 
 document.addEventListener('DOMContentLoaded', async () => {
     initDateDisplay();
@@ -37,6 +39,8 @@ async function initVendorPanel() {
         }
         if (adminLink && currentUser.rol === 'Administrador') {
             adminLink.style.display = 'block';
+            const rootCrumb = document.getElementById('vendorBreadcrumbRoot');
+            if (rootCrumb) rootCrumb.textContent = 'Supervisión Global';
         }
 
         // Si es encargado de tienda, fijar su sucursal asignada
@@ -56,6 +60,7 @@ async function initVendorPanel() {
     }
 
     await loadReservas();
+    await loadVendorStock();
     setupVendorEvents();
 }
 
@@ -89,7 +94,109 @@ function renderVendorStoreSelect(sucursales) {
     select.addEventListener('change', async (e) => {
         activeSucursalId = parseInt(e.target.value, 10);
         await loadReservas();
+        await loadVendorStock();
     });
+}
+
+function switchVendorTab(tab) {
+    activeVendorTab = tab;
+    const secReservas = document.getElementById('vendorSectionReservas');
+    const secStock = document.getElementById('vendorSectionStock');
+    const navReservas = document.getElementById('navReservasSede');
+    const navStock = document.getElementById('navStockSede');
+    const crumb = document.getElementById('vendorBreadcrumbSection');
+
+    if (secReservas) secReservas.style.display = tab === 'reservas' ? 'block' : 'none';
+    if (secStock) secStock.style.display = tab === 'stock' ? 'block' : 'none';
+    if (navReservas) navReservas.classList.toggle('active', tab === 'reservas');
+    if (navStock) navStock.classList.toggle('active', tab === 'stock');
+    if (crumb) crumb.textContent = tab === 'reservas' ? 'Reservas Web' : 'Stock de mi Sede';
+
+    if (tab === 'stock') {
+        loadVendorStock();
+    } else {
+        loadReservas();
+    }
+}
+
+async function loadVendorStock() {
+    const tbody = document.getElementById('vendorStockTableBody');
+    const titleEl = document.getElementById('vendorStockTableTitle');
+    if (!tbody) return;
+
+    const activeSuc = vendorSucursales.find(s => s.id === activeSucursalId);
+    if (titleEl && activeSuc) {
+        titleEl.textContent = `Inventario Local — ${activeSuc.nombre}`;
+    }
+
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:#64748b;">Cargando stock de la sucursal...</td></tr>`;
+
+    try {
+        const res = await API.getStockPorSucursal(activeSucursalId);
+        if (res.success) {
+            vendorStockData = res.data || [];
+            renderVendorStockTable(vendorStockData);
+        }
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:#c5221f;">Error al cargar stock de la sede.</td></tr>`;
+    }
+}
+
+function renderVendorStockTable(items) {
+    const tbody = document.getElementById('vendorStockTableBody');
+    const footerEl = document.getElementById('vendorStockFooter');
+    if (!tbody) return;
+
+    if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:#64748b;">No se encontraron prendas en el inventario de esta sede.</td></tr>`;
+        return;
+    }
+
+    if (footerEl) {
+        footerEl.textContent = `Mostrando ${items.length} variantes en tu sede asignada`;
+    }
+
+    tbody.innerHTML = items.map(it => {
+        const qty = it.stock_disponible ?? 0;
+        let color = '#1b7a3e';
+        if (qty === 0) color = '#c5221f';
+        else if (qty <= 3) color = '#c97a00';
+
+        const descSafe = `${it.prenda_nombre || 'Prenda'} - ${it.color || ''} (${it.talla || ''})`.replace(/'/g, '');
+        return `
+            <tr>
+                <td>
+                    <b>${it.prenda_nombre || 'Prenda'}</b>
+                    <div style="font-size:0.72rem; color:#64748b; font-family:monospace;">${it.sku_variante || it.prenda_sku || ''}</div>
+                </td>
+                <td><span class="product-badge-cat" style="position:static;">${it.categoria || '-'}</span></td>
+                <td><b>${it.color || '-'}</b> / Talla ${it.talla || '-'}</td>
+                <td><span style="font-weight:700; color:${color};">${qty} unids</span></td>
+                <td>
+                    <button class="btn-table-action btn-pack" onclick="ajustarStockSede(${it.variante_id}, '${descSafe}', ${qty})">
+                        Ajustar Stock
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+async function ajustarStockSede(varianteId, itemDesc, actualQty) {
+    const nuevoStock = prompt(`Ajustar stock en tu sucursal para:\n${itemDesc}\n\nCantidad actual: ${actualQty}\nNueva cantidad física:`, actualQty);
+    if (nuevoStock !== null && !isNaN(parseInt(nuevoStock, 10)) && parseInt(nuevoStock, 10) >= 0) {
+        try {
+            const res = await API.actualizarStock(varianteId, activeSucursalId, parseInt(nuevoStock, 10));
+            if (res.success) {
+                await loadVendorStock();
+                alert('Stock de sucursal actualizado correctamente.');
+            } else {
+                alert('Error: ' + (res.message || 'No autorizado para esta sede.'));
+            }
+        } catch (e) {
+            alert('Error de conexión al actualizar stock.');
+        }
+    }
 }
 
 async function loadReservas() {
@@ -249,6 +356,9 @@ function abrirModalEntrega(reservaId) {
         modal = document.createElement('div');
         modal.id = 'entregaModal';
         modal.className = 'modal-overlay';
+        modal.addEventListener('click', (ev) => {
+            if (ev.target === modal) modal.classList.remove('active');
+        });
         document.body.appendChild(modal);
     }
 
@@ -308,6 +418,9 @@ function verDetalleReserva(reservaId) {
         modal = document.createElement('div');
         modal.id = 'detalleReservaModal';
         modal.className = 'modal-overlay';
+        modal.addEventListener('click', (ev) => {
+            if (ev.target === modal) modal.classList.remove('active');
+        });
         document.body.appendChild(modal);
     }
 
@@ -352,7 +465,7 @@ function verDetalleReserva(reservaId) {
                 <span>S/ ${parseFloat(r.total).toFixed(2)}</span>
             </div>
 
-            <button onclick="document.getElementById('detalleReservaModal').classList.remove('active')" class="btn-refresh" style="width: 100%; padding: 12px; font-weight: 600;">
+            <button onclick="document.getElementById('detalleReservaModal').classList.remove('active')" class="btn-refresh" style="width: 100%; padding: 12px; font-weight: 600; justify-content: center;">
                 Cerrar
             </button>
         </div>
@@ -378,6 +491,26 @@ function setupVendorEvents() {
 
     const btnRefresh = document.getElementById('btnRefreshReservas');
     if (btnRefresh) {
-        btnRefresh.addEventListener('click', loadReservas);
+        btnRefresh.addEventListener('click', () => {
+            if (activeVendorTab === 'stock') loadVendorStock();
+            else loadReservas();
+        });
+    }
+
+    const searchStock = document.getElementById('searchStockSedeInput');
+    if (searchStock) {
+        searchStock.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            if (!term) {
+                renderVendorStockTable(vendorStockData);
+                return;
+            }
+            const filtered = vendorStockData.filter(it =>
+                (it.prenda_nombre || '').toLowerCase().includes(term) ||
+                (it.color || '').toLowerCase().includes(term) ||
+                (it.sku_variante || '').toLowerCase().includes(term)
+            );
+            renderVendorStockTable(filtered);
+        });
     }
 }

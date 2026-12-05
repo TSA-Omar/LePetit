@@ -3,7 +3,20 @@ const db = require('../config/db');
 // Listar reservas con filtros (sucursal, estado, término de búsqueda)
 exports.getReservas = async (req, res) => {
     try {
-        const { sucursal_id, estado, busqueda } = req.query;
+        let { sucursal_id, estado, busqueda } = req.query;
+
+        // Restricción estricta por sucursal para rol EncargadoTienda (Vendedor)
+        if (req.user && req.user.rol === 'EncargadoTienda') {
+            const sedeAsignada = req.user.sucursal_asignada_id;
+            if (sucursal_id && parseInt(sucursal_id, 10) !== sedeAsignada) {
+                return res.status(403).json({
+                    success: false,
+                    code: 'STORE_FORBIDDEN',
+                    message: 'Acceso denegado: Solo puede consultar reservas de su sucursal asignada.'
+                });
+            }
+            sucursal_id = String(sedeAsignada);
+        }
 
         if (db.isPgConnected()) {
             let sql = `
@@ -340,6 +353,21 @@ exports.actualizarEstado = async (req, res) => {
         }
 
         if (db.isPgConnected()) {
+            // Validar sucursal si es EncargadoTienda
+            if (req.user && req.user.rol === 'EncargadoTienda') {
+                const checkRes = await db.query('SELECT sucursal_recojo_id FROM trx_reservas WHERE id = $1', [id]);
+                if (checkRes.rows.length === 0) {
+                    return res.status(404).json({ success: false, message: 'Reserva no encontrada' });
+                }
+                if (checkRes.rows[0].sucursal_recojo_id !== req.user.sucursal_asignada_id) {
+                    return res.status(403).json({
+                        success: false,
+                        code: 'STORE_FORBIDDEN',
+                        message: 'Acceso denegado: No puede modificar reservas de otra sucursal.'
+                    });
+                }
+            }
+
             let sql = `UPDATE trx_reservas SET estado_reserva = $1`;
             if (nuevo_estado === 'Listo para recojo') {
                 sql += `, fecha_preparacion = CURRENT_TIMESTAMP`;
@@ -365,6 +393,14 @@ exports.actualizarEstado = async (req, res) => {
         const reserva = mock.reservas.find(r => r.id === id);
         if (!reserva) {
             return res.status(404).json({ success: false, message: 'Reserva no encontrada' });
+        }
+
+        if (req.user && req.user.rol === 'EncargadoTienda' && reserva.sucursal_recojo_id !== req.user.sucursal_asignada_id) {
+            return res.status(403).json({
+                success: false,
+                code: 'STORE_FORBIDDEN',
+                message: 'Acceso denegado: No puede modificar reservas de otra sucursal.'
+            });
         }
 
         reserva.estado_reserva = nuevo_estado;
@@ -425,5 +461,67 @@ exports.getReservaByCodigo = async (req, res) => {
         });
     } catch (err) {
         return res.status(500).json({ success: false, message: 'Error interno' });
+    }
+};
+
+// Consultar únicamente las reservas del cliente autenticado (RBAC Cliente)
+exports.getMisReservas = async (req, res) => {
+    try {
+        const userCorreo = (req.user.correo || '').toLowerCase();
+        const userId = req.user.id;
+
+        if (db.isPgConnected()) {
+            const sql = `
+                SELECT 
+                    r.*,
+                    s.nombre AS sucursal_nombre,
+                    s.direccion AS sucursal_direccion,
+                    COALESCE(
+                        json_agg(
+                            json_build_object(
+                                'id', d.id,
+                                'variante_id', d.variante_id,
+                                'cantidad', d.cantidad,
+                                'precio_unitario', d.precio_unitario,
+                                'subtotal', d.subtotal,
+                                'nombre_prenda', p.nombre,
+                                'color', v.color,
+                                'talla', v.talla
+                            )
+                        ) FILTER (WHERE d.id IS NOT NULL), '[]'
+                    ) AS items
+                FROM trx_reservas r
+                JOIN cfg_sucursales s ON s.id = r.sucursal_recojo_id
+                LEFT JOIN trx_detalle_reserva d ON d.reserva_id = r.id
+                LEFT JOIN cat_variantes v ON v.id = d.variante_id
+                LEFT JOIN cat_prendas p ON p.id = v.prenda_id
+                WHERE LOWER(r.cliente_correo) = $1 OR r.cliente_id = $2
+                GROUP BY r.id, s.nombre, s.direccion
+                ORDER BY r.fecha_reserva DESC;
+            `;
+            const result = await db.query(sql, [userCorreo, userId]);
+            return res.json({ success: true, data: result.rows, source: 'postgresql' });
+        }
+
+        const mock = db.getMockDB();
+        const mias = mock.reservas
+            .filter(r =>
+                (r.cliente_correo && r.cliente_correo.toLowerCase() === userCorreo) ||
+                (r.cliente_id && r.cliente_id === userId)
+            )
+            .sort((a, b) => new Date(b.fecha_reserva) - new Date(a.fecha_reserva))
+            .map(r => {
+                const suc = mock.sucursales.find(s => s.id === r.sucursal_recojo_id);
+                return {
+                    ...r,
+                    sucursal_nombre: suc ? suc.nombre : 'Desconocida',
+                    sucursal_direccion: suc ? suc.direccion : ''
+                };
+            });
+
+        return res.json({ success: true, data: mias, source: 'memory' });
+    } catch (err) {
+        console.error('Error en getMisReservas:', err);
+        return res.status(500).json({ success: false, message: 'Error al consultar sus reservas' });
     }
 };
